@@ -107,7 +107,7 @@ func TestGetPMMServiceNodeName(t *testing.T) {
 	server := newFakeInventory(t, nodes)
 	t.Cleanup(server.Close)
 
-	c, err := client.NewClient(&fasthttp.Client{}, client.AuthParams{User: "admin", Password: "admin"})
+	c, err := client.NewClient(new(fasthttp.Client), client.AuthParams{User: "admin", Password: "admin"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -133,7 +133,7 @@ func TestGetPMMServiceNodeNameUnknownNode(t *testing.T) {
 	server := newFakeInventory(t, []fakeNode{{id: "pmm-server", nodeType: "container", name: "pmm-server"}})
 	t.Cleanup(server.Close)
 
-	c, err := client.NewClient(&fasthttp.Client{}, client.AuthParams{User: "admin", Password: "admin"})
+	c, err := client.NewClient(new(fasthttp.Client), client.AuthParams{User: "admin", Password: "admin"})
 	if err != nil {
 		t.Fatal(err)
 	}
