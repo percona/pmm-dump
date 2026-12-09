@@ -380,21 +380,12 @@ func metaArguments(cli *kingpin.Application, osArgs []string) (string, error) {
 			case "pmm-user", "pmm-pass", "pmm-token", "pmm-cookie", "pass":
 				value = "***"
 			case "pmm-url", "victoria-metrics-url", "click-house-url":
-				value = redactURL(value)
+				value = util.RedactURL(value)
 			}
 			args = append(args, fmt.Sprintf("--%s=%s", model.Name, value))
 		}
 	}
 	return strings.Join(args, " "), nil
-}
-
-// redactURL hides the password in a connection URL, or the whole URL if it doesn't parse.
-func redactURL(rawURL string) string {
-	u, err := url.Parse(rawURL)
-	if err != nil {
-		return "***"
-	}
-	return u.Redacted()
 }
 
 func ByteCountDecimal(b int64) string {
@@ -472,7 +463,7 @@ func prepareVictoriaMetricsSource(grafanaC *client.Client, url string, selectors
 		ContentLimit:        int(contentLimit),
 	}
 
-	log.Debug().Msgf("Got Victoria Metrics URL: %s", redactURL(c.ConnectionURL))
+	log.Debug().Msgf("Got Victoria Metrics URL: %s", util.RedactURL(c.ConnectionURL))
 
 	return victoriametrics.NewSource(grafanaC, c)
 }
@@ -488,7 +479,7 @@ func prepareClickHouseSource(ctx context.Context, url, where string) (*clickhous
 		return nil, fmt.Errorf("failed to create ClickHouse source: %w", err)
 	}
 
-	log.Debug().Msgf("Got ClickHouse URL: %s", redactURL(c.ConnectionURL))
+	log.Debug().Msgf("Got ClickHouse URL: %s", util.RedactURL(c.ConnectionURL))
 
 	return clickhouseSource, nil
 }

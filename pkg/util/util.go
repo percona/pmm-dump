@@ -82,3 +82,12 @@ func CheckVer(ver *version.Version, constrain string) bool {
 	resConst := ver
 	return constraints.Check(resConst)
 }
+
+// RedactURL hides the password in a connection URL, or the whole URL if it doesn't parse.
+func RedactURL(rawURL string) string {
+	u, err := url.Parse(rawURL)
+	if err != nil {
+		return "***"
+	}
+	return u.Redacted()
+}

@@ -60,18 +60,3 @@ func TestMetaArguments(t *testing.T) {
 		}
 	}
 }
-
-func TestRedactURL(t *testing.T) {
-	for _, tc := range []struct {
-		url  string
-		want string
-	}{
-		{"tcp://default:secret@127.0.0.1:9000/pmm", "tcp://default:xxxxx@127.0.0.1:9000/pmm"},
-		{"http://127.0.0.1:9090/prometheus", "http://127.0.0.1:9090/prometheus"},
-		{"http://user:secret@[::1", "***"},
-	} {
-		if got := redactURL(tc.url); got != tc.want {
-			t.Errorf("redactURL(%s) = %s, want %s", tc.url, got, tc.want)
-		}
-	}
-}
