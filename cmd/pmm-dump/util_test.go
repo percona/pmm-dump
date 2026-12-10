@@ -138,7 +138,14 @@ func TestGetPMMServiceNodeNameUnknownNode(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if _, err := getPMMServiceNodeName(server.URL, c, "missing", version.Must(version.NewVersion("3.10.0"))); err == nil {
+	_, err = getPMMServiceNodeName(server.URL, c, "missing", version.Must(version.NewVersion("3.10.0")))
+	if err == nil {
 		t.Fatal("expected an error for a Node that does not exist")
+	}
+	// The error has to say which Node the server refused and how, not just that something failed.
+	for _, want := range []string{"missing", "404"} {
+		if !strings.Contains(err.Error(), want) {
+			t.Errorf("error %q does not mention %q", err, want)
+		}
 	}
 }

@@ -205,7 +205,7 @@ func getPMMServiceNodeName(pmmURL string, c *client.Client, nodeID string, versi
 		return "", fmt.Errorf("failed to get pmm nodes name: %w", err)
 	}
 	if statusCode != fasthttp.StatusOK {
-		return "", fmt.Errorf("non-ok status: %d", statusCode)
+		return "", fmt.Errorf("non-ok status for node %s: %d: %s", nodeID, statusCode, body)
 	}
 
 	// The Node comes under a key named after its type: generic, container, remote, and so on.
