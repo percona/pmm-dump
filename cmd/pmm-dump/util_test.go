@@ -219,6 +219,9 @@ func TestMetaArguments(t *testing.T) {
 	}
 	for _, want := range []string{
 		"--pmm-url=http://admin:xxxxx@127.0.0.1:8080",
+		"--pmm-user=***",
+		"--pmm-pass=***",
+		"--pmm-token=***",
 		"--pmm-cookie=***",
 		"--pass=***",
 		"--click-house-url=tcp://default:xxxxx@127.0.0.1:9000/pmm",
