@@ -28,8 +28,9 @@ import (
 )
 
 type fakeNode struct {
-	id       string
-	nodeType string // inventory response key: generic, container, remote, ...
+	id string
+	// Inventory response key: generic, container, remote, ...
+	nodeType string
 	name     string
 }
 
@@ -147,5 +148,43 @@ func TestGetPMMServiceNodeNameUnknownNode(t *testing.T) {
 		if !strings.Contains(err.Error(), want) {
 			t.Errorf("error %q does not mention %q", err, want)
 		}
+	}
+}
+
+func TestGetPMMServiceNodeNameErrorBody(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name    string
+		body    string
+		wantErr string
+	}{
+		{name: "no body", body: "", wantErr: "non-ok status for node n1: 502"},
+		{name: "short body", body: "bad gateway", wantErr: "non-ok status for node n1: 502: bad gateway"},
+		{name: "long body is cut", body: strings.Repeat("x", 1000), wantErr: "non-ok status for node n1: 502: " + strings.Repeat("x", 512)},
+	}
+
+	c, err := client.NewClient(new(fasthttp.Client), client.AuthParams{User: "admin", Password: "admin"})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			server := httptest.NewServer(http.HandlerFunc(func(rw http.ResponseWriter, _ *http.Request) {
+				rw.WriteHeader(http.StatusBadGateway)
+				if _, err := rw.Write([]byte(tt.body)); err != nil {
+					t.Error(err)
+				}
+			}))
+			t.Cleanup(server.Close)
+
+			_, err := getPMMServiceNodeName(server.URL, c, "n1", version.Must(version.NewVersion("3.10.0")))
+			if err == nil || err.Error() != tt.wantErr {
+				t.Errorf("got error %v, want %q", err, tt.wantErr)
+			}
+		})
 	}
 }

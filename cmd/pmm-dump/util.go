@@ -205,11 +205,14 @@ func getPMMServiceNodeName(pmmURL string, c *client.Client, nodeID string, versi
 		return "", fmt.Errorf("failed to get pmm nodes name: %w", err)
 	}
 	if statusCode != fasthttp.StatusOK {
-		return "", fmt.Errorf("non-ok status for node %s: %d: %s", nodeID, statusCode, body)
+		if len(body) == 0 {
+			return "", fmt.Errorf("non-ok status for node %s: %d", nodeID, statusCode)
+		}
+		// Cap the body: a proxy in front of PMM can answer with a whole HTML page.
+		return "", fmt.Errorf("non-ok status for node %s: %d: %.512s", nodeID, statusCode, body)
 	}
 
-	// The Node comes under a key named after its type: generic, container, remote, and so on.
-	// PMM Server's own Node is generic before PMM 3.10.0 and container since.
+	// The Node is nested under a key named after its type, such as generic or container.
 	var nodeResp map[string]struct {
 		Name string `json:"node_name"`
 	}
