@@ -40,7 +40,7 @@ func TestDebugLogsHideConnectionPassword(t *testing.T) {
 	log.Logger = zerolog.New(&logs).Level(zerolog.DebugLevel)
 	defer func() { log.Logger = defaultLogger }()
 
-	grafanaC, err := client.NewClient(&fasthttp.Client{}, client.AuthParams{User: "admin", Password: "admin"})
+	grafanaC, err := client.NewClient(new(fasthttp.Client), client.AuthParams{User: "admin", Password: "admin"})
 	if err != nil {
 		t.Fatal(err)
 	}
