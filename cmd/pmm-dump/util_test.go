@@ -188,3 +188,48 @@ func TestGetPMMServiceNodeNameErrorBody(t *testing.T) {
 		})
 	}
 }
+
+func TestMetaArguments(t *testing.T) {
+	args := []string{
+		"export",
+		"--pmm-url=http://admin:pmm-secret@127.0.0.1:8080",
+		"--pmm-user=user-secret",
+		"--pmm-pass=pass-secret",
+		"--pmm-token=token-secret",
+		"--pmm-cookie=cookie-secret",
+		"--click-house-url=tcp://default:ch-secret@127.0.0.1:9000/pmm",
+		"--victoria-metrics-url=http://vm:vm-secret@127.0.0.1:9090/prometheus",
+		"--dump-path=/tmp/dump.tar.gz",
+		"--encryption",
+		"--pass=enc-secret",
+	}
+	if _, err := cli.Parse(args); err != nil {
+		t.Fatal(err)
+	}
+
+	got, err := metaArguments(cli, args)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, secret := range []string{"pmm-secret", "user-secret", "pass-secret", "token-secret", "cookie-secret", "ch-secret", "vm-secret", "enc-secret"} {
+		if strings.Contains(got, secret) {
+			t.Errorf("arguments contain %s: %s", secret, got)
+		}
+	}
+	for _, want := range []string{
+		"--pmm-url=http://admin:xxxxx@127.0.0.1:8080",
+		"--pmm-user=***",
+		"--pmm-pass=***",
+		"--pmm-token=***",
+		"--pmm-cookie=***",
+		"--pass=***",
+		"--click-house-url=tcp://default:xxxxx@127.0.0.1:9000/pmm",
+		"--victoria-metrics-url=http://vm:xxxxx@127.0.0.1:9090/prometheus",
+		"--dump-path=/tmp/dump.tar.gz",
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("arguments miss %s: %s", want, got)
+		}
+	}
+}

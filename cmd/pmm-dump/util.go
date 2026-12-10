@@ -309,24 +309,9 @@ func composeMeta(pmmURL string, c *client.Client, exportServices bool, cli *king
 		pmmTz = &pmmTzRaw
 	}
 
-	context, err := cli.DefaultEnvars().ParseContext(os.Args[1:])
+	args, err := metaArguments(cli, os.Args[1:])
 	if err != nil {
 		return nil, err
-	}
-	var args []string
-	for _, element := range context.Elements {
-		switch cl := element.Clause.(type) {
-		case *kingpin.CmdClause:
-			args = append(args, cl.FullCommand())
-		case *kingpin.FlagClause:
-			model := cl.Model()
-			value := model.Value.String()
-			switch model.Name {
-			case "pmm-user", "pmm-pass":
-				value = "***"
-			}
-			args = append(args, fmt.Sprintf("--%s=%s", model.Name, value))
-		}
 	}
 
 	pmmServices := []dump.PMMServerService(nil)
@@ -344,7 +329,7 @@ func composeMeta(pmmURL string, c *client.Client, exportServices bool, cli *king
 		},
 		PMMServerVersion:  pmmVer,
 		PMMTimezone:       pmmTz,
-		Arguments:         strings.Join(args, " "),
+		Arguments:         args,
 		PMMServerServices: pmmServices,
 		VMDataFormat:      "json",
 	}
@@ -354,6 +339,32 @@ func composeMeta(pmmURL string, c *client.Client, exportServices bool, cli *king
 	}
 
 	return meta, nil
+}
+
+// metaArguments returns the parsed command line for the dump meta, without credentials.
+func metaArguments(cli *kingpin.Application, osArgs []string) (string, error) {
+	context, err := cli.DefaultEnvars().ParseContext(osArgs)
+	if err != nil {
+		return "", err
+	}
+	var args []string
+	for _, element := range context.Elements {
+		switch cl := element.Clause.(type) {
+		case *kingpin.CmdClause:
+			args = append(args, cl.FullCommand())
+		case *kingpin.FlagClause:
+			model := cl.Model()
+			value := model.Value.String()
+			switch model.Name {
+			case "pmm-user", "pmm-pass", "pmm-token", "pmm-cookie", "pass":
+				value = "***"
+			case "pmm-url", "victoria-metrics-url", "click-house-url":
+				value = util.RedactURL(value)
+			}
+			args = append(args, fmt.Sprintf("--%s=%s", model.Name, value))
+		}
+	}
+	return strings.Join(args, " "), nil
 }
 
 func ByteCountDecimal(b int64) string {
@@ -431,7 +442,7 @@ func prepareVictoriaMetricsSource(grafanaC *client.Client, url string, selectors
 		ContentLimit:        int(contentLimit),
 	}
 
-	log.Debug().Msgf("Got Victoria Metrics URL: %s", c.ConnectionURL)
+	log.Debug().Msgf("Got Victoria Metrics URL: %s", util.RedactURL(c.ConnectionURL))
 
 	return victoriametrics.NewSource(grafanaC, c)
 }
@@ -447,7 +458,7 @@ func prepareClickHouseSource(ctx context.Context, url, where string) (*clickhous
 		return nil, fmt.Errorf("failed to create ClickHouse source: %w", err)
 	}
 
-	log.Debug().Msgf("Got ClickHouse URL: %s", c.ConnectionURL)
+	log.Debug().Msgf("Got ClickHouse URL: %s", util.RedactURL(c.ConnectionURL))
 
 	return clickhouseSource, nil
 }

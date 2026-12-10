@@ -31,6 +31,7 @@ import (
 	"github.com/valyala/fasthttp"
 
 	"pmm-dump/pkg/grafana/client"
+	"pmm-dump/pkg/util"
 	"pmm-dump/pkg/victoriametrics"
 )
 
@@ -189,7 +190,7 @@ func (c *LoadChecker) getMetricCurrentValue(m Threshold) (float64, error) {
 	url := fmt.Sprintf("%s/api/v1/query?%s", c.connectionURL, q.String())
 
 	log.Debug().
-		Str("url", url).
+		Str("url", util.RedactURL(url)).
 		Msgf("Sending HTTP request to load checker endpoint")
 	status, body, err := c.c.Get(url)
 	if err != nil {

@@ -31,6 +31,7 @@ import (
 
 	"pmm-dump/pkg/dump"
 	"pmm-dump/pkg/grafana/client"
+	"pmm-dump/pkg/util"
 )
 
 type Source struct {
@@ -165,7 +166,7 @@ func ReadChunk(c *client.Client, startTime, endTime *time.Time, nativeData bool,
 
 	log.Debug().
 		Stringer("timeout", requestTimeout).
-		Str("url", url).
+		Str("url", util.RedactURL(url)).
 		Msg("Sending GET chunk request to Victoria Metrics endpoint")
 
 	req := fasthttp.AcquireRequest()
@@ -336,7 +337,7 @@ func (s Source) sendChunk(content []byte) error {
 	req.SetRequestURI(url)
 
 	log.Debug().
-		Str("url", url).
+		Str("url", util.RedactURL(url)).
 		Msg("Sending POST chunk request to Victoria Metrics endpoint")
 
 	resp, err := s.c.DoWithTimeout(req, requestTimeout)
@@ -370,7 +371,7 @@ func (s Source) FinalizeWrites() error {
 	url := s.cfg.ConnectionURL + "/internal/resetRollupResultCache"
 
 	log.Debug().
-		Str("url", url).
+		Str("url", util.RedactURL(url)).
 		Msg("Sending reset cache request to Victoria Metrics endpoint")
 
 	status, body, err := s.c.GetWithTimeout(url, requestTimeout)
@@ -407,7 +408,7 @@ func (s Source) HasMetrics(start, end time.Time) (bool, error) {
 
 	log.Debug().
 		Stringer("timeout", requestTimeout).
-		Str("url", url).
+		Str("url", util.RedactURL(url)).
 		Msg("Sending GET query request to Victoria Metrics endpoint")
 
 	req.Header.SetMethod(fasthttp.MethodGet)
