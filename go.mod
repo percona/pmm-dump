@@ -1,6 +1,6 @@
 module pmm-dump
 
-go 1.27.3
+go 1.27.5
 
 require (
 	github.com/ClickHouse/clickhouse-go/v2 v2.52.0
